@@ -10,6 +10,8 @@ data = (pathlib.Path(sys.argv[1]).read_bytes() if len(sys.argv)>1
         else urllib.request.urlopen(source, timeout=30).read())
 if hashlib.sha256(data).hexdigest() != "261cc7aeb06869ac894f8cc5df461df507434207ab4203abbbf76c7c689f9b00":
     raise ValueError("Unexpected panel version")
+css = pathlib.Path("tablet.css").read_bytes()
+data = data.replace(b"</head>", b"<style>" + css + b"</style></head>")
 assets = pathlib.Path("build/assets")
 assets.mkdir(parents=True, exist_ok=True)
 (assets/"panel.html").write_bytes(data)

@@ -40,7 +40,7 @@ public class Main extends Activity {
     return v;
   }
   TextView button(String s, boolean main, Runnable action) {
-    TextView v = text(s, main ? 19 : 16, main ? BG : WHITE);
+    TextView v = text(s, main ? 25 : 21, main ? BG : WHITE);
     v.setTypeface(Typeface.create("sans-serif-medium", 0));
     v.setBackground(new RippleDrawable(
         android.content.res.ColorStateList.valueOf(0x4479e6c5), box(main ? TEAL : CARD, 16), null));
@@ -84,6 +84,15 @@ public class Main extends Activity {
     status = null;
     failed = false;
   }
+  @Override
+  public void onConfigurationChanged(android.content.res.Configuration config) {
+    super.onConfigurationChanged(config);
+    if (web == null)
+      root.post(() -> {
+        if (web == null && !isDestroyed())
+          menu();
+      });
+  }
   void menu() {
     clear();
     full();
@@ -96,12 +105,12 @@ public class Main extends Activity {
     scroll.addView(outer);
     LinearLayout l = new LinearLayout(this);
     l.setOrientation(1);
-    outer.addView(l,
-        new LinearLayout.LayoutParams(
-            Math.min(d(500), getResources().getDisplayMetrics().widthPixels - d(44)), -2));
+    outer.addView(l, new LinearLayout.LayoutParams(-1, -2));
     ImageView icon = new ImageView(this);
     icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-    row(l, icon, 64, 0);
+    int height = getResources().getConfiguration().screenHeightDp;
+    int tile = Math.max(56, Math.min(205, (height - 385) / (url.isEmpty() ? 3 : 4)));
+    row(l, icon, Math.min(100, tile), 0);
     TextView brand = text("P I L O T E", 15, TEAL);
     brand.setLetterSpacing(.15f);
     row(l, brand, -2, 14);
@@ -116,12 +125,12 @@ public class Main extends Activity {
     status = text("", 15, MUTED);
     row(l, status, -2, 2);
     refresh();
-    row(l, button("Panel kampera", true, () -> openPanel(false)), 62, 18);
-    row(l, button("Demo  ·  bez połączenia", false, () -> openPanel(true)), 56, 10);
+    row(l, button("Panel kampera", true, () -> openPanel(false)), tile, 18);
+    row(l, button("Demo  ·  bez połączenia", false, () -> openPanel(true)), tile, 10);
     if (!url.isEmpty())
-      row(l, button("Panel WWW", false, this::open), 56, 10);
+      row(l, button("Panel WWW", false, this::open), tile, 10);
     LinearLayout pair = new LinearLayout(this);
-    row(l, pair, 60, 12);
+    row(l, pair, tile, 12);
     pair.addView(
         button("Przeglądarka", false,
             ()
@@ -162,21 +171,39 @@ public class Main extends Activity {
     }
   }
   void settings() {
-    new AlertDialog.Builder(this)
-        .setTitle("Pilote")
-        .setItems(new String[] {"Adres panelu WWW", "Domyślny ekran główny", "Sieć Wi-Fi",
-                      "Ustawienia Androida", "Informacje o aplikacji"},
-            (x, i) -> {
-              if (i == 0)
-                edit();
-              else if (i == 4)
-                launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.parse("package:" + getPackageName())));
-              else
-                launch(new Intent(new String[] {"", Settings.ACTION_HOME_SETTINGS,
-                    Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS}[i]));
-            })
-        .show();
+    Dialog sheet = new Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
+    ScrollView scroll = new ScrollView(this);
+    scroll.setFillViewport(true);
+    scroll.setBackgroundColor(BG);
+    LinearLayout list = new LinearLayout(this);
+    list.setOrientation(LinearLayout.VERTICAL);
+    list.setPadding(d(22), d(12), d(22), d(22));
+    scroll.addView(list);
+    row(list, text("Ustawienia Pilote", 26, WHITE), 64, 0);
+    String[] labels = {"Adres panelu WWW", "Domyślny ekran główny", "Sieć Wi-Fi",
+        "Ustawienia Androida", "Informacje o aplikacji", "Wróć do menu"};
+    Runnable[] actions = {this::edit,
+        ()
+            -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)),
+        ()
+            -> launch(new Intent(Settings.ACTION_WIFI_SETTINGS)),
+        ()
+            -> launch(new Intent(Settings.ACTION_SETTINGS)),
+        ()
+            -> launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + getPackageName()))),
+        () -> {}};
+    for (int i = 0; i < labels.length; i++) {
+      Runnable action = actions[i];
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, d(58), 1);
+      lp.topMargin = d(10);
+      list.addView(button(labels[i], i == 5, () -> {
+        sheet.dismiss();
+        action.run();
+      }), lp);
+    }
+    sheet.setContentView(scroll);
+    sheet.show();
   }
   void edit() {
     EditText input = new EditText(this);
@@ -258,7 +285,8 @@ public class Main extends Activity {
     FrameLayout.LayoutParams p =
         new FrameLayout.LayoutParams(d(52), d(56), Gravity.END | Gravity.BOTTOM);
     p.setMargins(0, 0, d(12), d(12));
-    if (!bundled) root.addView(key, p);
+    if (!bundled)
+      root.addView(key, p);
     key.setOnLongClickListener(v -> {
       p.gravity = Gravity.END
           | ((p.gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM ? Gravity.TOP

@@ -1,0 +1,45 @@
+@media (min-width:651px) and (min-height:660px) {
+  .screen { min-height:0; }
+  .dashboard { min-height:100%; gap:clamp(10px,1.7vh,24px); }
+  .hero-row { height:auto; flex: 1.4 0 145px; }
+  .vehicle-card img { position:absolute; inset:6% 2%; width:96%; height:88%; }
+  .temp-card { width:27%; min-width:190px; justify-content:space-evenly; }
+  .temp-item { flex:1; height:auto; min-height:58px; }
+  .temp-value { font-size:clamp(23px,3.2vmin,38px); }
+  .temp-label, .status-tile span { font-size:clamp(14px,1.9vmin,24px); }
+  .data-row { flex:1 0 152px; }
+  .battery-card,.water-card,.status-group { display:flex; flex-direction:column; justify-content:space-evenly; min-width:0; }
+  .battery-card .big-number,.water-card .big-number { font-size:clamp(32px,4.6vmin,54px); }
+  .battery-hint { white-space:normal; font-size:clamp(12px,1.65vmin,18px); }
+  .status-row { flex:0.72 0 119px; }
+  .utility-card { width:27%; min-width:190px; }
+  .utility-pair,.utility-box,.status-tiles {flex:1;height:auto}
+  .status-tile { flex-direction:column; gap:3px; padding:4px; }
+  .status-tile b,.utility-box .utility-label {font-size:clamp(12px,1.6vmin,19px)}
+  .status-tile .glyph {width:4vmin;height:4vmin}
+  .settings-grid {align-items:stretch; min-height:calc(100% - 78px)}
+  .settings-grid .card {display:flex;flex-direction:column;justify-content:space-evenly;min-width:0}
+  .settings-grid .field select,.settings-grid input[type=text],.settings-grid button { min-height:46px; }
+  .control-tile {min-height:clamp(180px,30vh,360px)}
+  .detail-grid .card {min-height:clamp(136px,20vh,260px)}
+  .truma-columns .card {min-height:34vh}
+  @media (orientation:portrait) {
+    .hero-row {flex:1 0 240px;flex-direction:column}
+    .temp-card {width:100%;flex-direction:row;padding:8px 18px}
+    .temp-item+.temp-item {border-top:0;border-left:1px solid #375366;padding-left:24px}
+    .data-row {flex-wrap:wrap;flex:1 0 315px}
+    .battery-card {flex:0 0 100%}
+    .water-card {min-height:134px}
+    .status-row {flex:0.5 0 150px}
+    .settings-grid {flex-direction:column}
+    .settings-grid .card {flex:auto}
+  }
+}
+@media (min-width:651px) and (min-height:660px) {
+  .screen:has(.settings-grid) { display:flex; flex-direction:column; }
+  .settings-grid { flex:1 0 auto; min-height:0; }
+  .settings-grid .card {padding:clamp(12px,1.8vh,22px)}
+  .settings-grid .field {margin-bottom:8px}
+  .settings-grid .notice {margin-top:8px}
+  .settings-grid p {margin:6px 0}
+}
