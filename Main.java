@@ -75,6 +75,7 @@ public class Main extends Activity {
       open();
   }
   void clear() {
+    notifySaver(false);
     idle.removeCallbacks(darken);
     shade = null;
     timer.removeCallbacksAndMessages(null);
@@ -143,6 +144,8 @@ public class Main extends Activity {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))),
         new LinearLayout.LayoutParams(0, -1, 1));
     pair.addView(new Space(this), d(12), 1);
+    pair.addView(button("Aplikacje", false, this::apps), new LinearLayout.LayoutParams(0, -1, 1));
+    pair.addView(new Space(this), d(12), 1);
     pair.addView(
         button("Ustawienia", false, this::settings), new LinearLayout.LayoutParams(0, -1, 1));
     row(l,
@@ -172,6 +175,54 @@ public class Main extends Activity {
     } catch (Exception e) {
       Toast.makeText(this, "Nie można otworzyć aplikacji", 0).show();
     }
+  }
+  void apps() {
+    android.content.pm.LauncherApps manager =
+        getSystemService(android.content.pm.LauncherApps.class);
+    android.os.UserHandle user = android.os.Process.myUserHandle();
+    java.util.List<android.content.pm.LauncherActivityInfo> entries =
+        new java.util.ArrayList<>(manager.getActivityList(null, user));
+    entries.removeIf(a -> getPackageName().equals(a.getComponentName().getPackageName()));
+    java.text.Collator order = java.text.Collator.getInstance();
+    entries.sort((a, b) -> order.compare(a.getLabel().toString(), b.getLabel().toString()));
+    Dialog sheet = new Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
+    LinearLayout list = new LinearLayout(this);
+    list.setOrientation(LinearLayout.VERTICAL);
+    list.setBackgroundColor(BG);
+    list.setPadding(d(18), d(8), d(18), d(14));
+    row(list, text("Aplikacje", 25, WHITE), 60, 0);
+    GridLayout grid = new GridLayout(this);
+    int cols = Math.max(2, Math.min(5, getResources().getConfiguration().screenWidthDp / 174));
+    grid.setColumnCount(cols);
+    for (android.content.pm.LauncherActivityInfo info : entries) {
+      ComponentName target = info.getComponentName();
+      TextView v = button(info.getLabel().toString(), false, () -> {
+        sheet.dismiss();
+        launch(Intent.makeMainActivity(target).addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+      });
+      Drawable icon = info.getBadgedIcon(0);
+      if (icon != null) {
+        icon.setBounds(0, 0, d(46), d(46));
+        v.setCompoundDrawables(null, icon, null, null);
+      }
+      v.setCompoundDrawablePadding(d(8));
+      v.setTextSize(16);
+      v.setMaxLines(2);
+      v.setPadding(d(4), d(12), d(4), d(10));
+      GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+      lp.width = 0;
+      lp.height = d(120);
+      lp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+      lp.setMargins(d(5), d(5), d(5), d(5));
+      grid.addView(v, lp);
+    }
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(grid);
+    list.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+    row(list, button("Wróć do menu", true, sheet::dismiss), 56, 10);
+    sheet.setContentView(list);
+    sheet.show();
   }
   void settings() {
     Dialog sheet = new Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
@@ -354,7 +405,9 @@ public class Main extends Activity {
       reveal();
       return;
     }
-    if (web == null)
+    if (!front && web == null)
+      menu();
+    else if (web == null)
       home();
     else if (bundled)
       menu();
@@ -379,6 +432,8 @@ public class Main extends Activity {
   }
   protected void onPause() {
     front = false;
+    if (shade != null)
+      reveal();
     idle.removeCallbacks(darken);
     timer.removeCallbacks(wifiTick);
     if (web != null)
@@ -442,8 +497,28 @@ public class Main extends Activity {
       taps.onTouchEvent(e);
       return true;
     });
+    notifySaver(true);
     root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
   };
+  // Optional external profile monitor. No root calls or privileged commands in the app.
+  void notifySaver(boolean on) {
+    java.io.File flag = new java.io.File(getCacheDir(), "pilote-eco");
+    if (on) {
+      try (java.io.FileWriter out = new java.io.FileWriter(flag)) {
+        out.write(android.os.Process.myPid() + "\n");
+      } catch (java.io.IOException e) {
+        android.util.Log.w("Pilote", "Profile unavailable", e);
+      }
+    } else if (flag.exists() && !flag.delete())
+      android.util.Log.w("Pilote", "Cannot clear profile");
+    if (web != null && bundled) {
+      web.evaluateJavascript("if(window.piloteSaver)window.piloteSaver(" + on + ")", null);
+      if (on)
+        timer.removeCallbacks(wifiTick);
+      else if (front)
+        wifi();
+    }
+  }
   void arm() {
     idle.removeCallbacks(darken);
     if (front && powered && bundled && web != null && shade == null
@@ -457,6 +532,7 @@ public class Main extends Activity {
     if (shade != null) {
       root.removeView(shade);
       shade = null;
+      notifySaver(false);
     }
     arm();
   }
@@ -466,7 +542,7 @@ public class Main extends Activity {
       arm();
   }
   void wifi() {
-    if (!bundled || web == null || !front)
+    if (!bundled || web == null || !front || shade != null)
       return;
     ConnectivityManager cm = getSystemService(ConnectivityManager.class);
     boolean up = false;

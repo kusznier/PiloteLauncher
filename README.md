@@ -8,6 +8,12 @@ Domyślnie po uruchomieniu otwiera się wbudowany panel kampera. Własny adres W
 
 Na zasilaniu zewnętrznym wbudowany panel i demo włączają czarny wygaszacz 6 sekund przed systemowym limitem bezczynności. Stuknij dwukrotnie, aby go zamknąć. Ustawienie **Wybudzanie 2× na zasilaniu** wyłącza lub włącza ten tryb. Urządzenie pozostaje aktywne, co zwiększa pobór energii względem uśpienia. Po uśpieniu sprzętowym użyj Home lub Power. Launcher nie zmienia systemowej blokady ekranu ani ustawień ładowania.
 
+## Aplikacje i wydajność
+
+Z panelu wybierz **Wstecz → Aplikacje**. Lista korzysta z LauncherApps i uruchamia aktywności bez pośrednictwa paska Trebuchet. Na testowanym ROM-ie dotknięcie ikon w tym pasku powodowało błąd TaskbarUIController. Pasek wyłączono osobno na tablecie.
+
+Pod czarnym wygaszaczem panel odkłada odświeżanie widoku do wybudzenia. Obsługa WebSocket, ALIVE i sprawdzanie wieku danych działają dalej. Launcher zapisuje identyfikator swojego procesu w prywatnym pliku cache/pilote-eco podczas wygaszania. Usuwa go po wybudzeniu lub opuszczeniu aplikacji. Opcjonalna, zewnętrzna usługa Magiska na SM-T710 odczytuje ten sygnał i zmienia profil CPU. Samo APK nie instaluje usługi ani nie uzyskuje roota.
+
 ## Obsługa
 
 1. **Demo · bez połączenia** uruchamia wbudowany [Xperience 2.0](https://github.com/kusznier/Pilote_camper_web_interface/tree/f3006538c55f90ef8aa1b933703304be6eefd0a7) z przykładowymi danymi. W tej wersji panelu połączenie ze sterownikiem jest wycięte, a WebView blokuje sieć. Zmiany symulacji resetują się po wyjściu.

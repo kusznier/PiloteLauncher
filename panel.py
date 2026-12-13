@@ -15,6 +15,18 @@ data = data.replace(b"</head>", b"<style>" + css + b"</style></head>")
 clock = b'<div id="current-time"'
 assert data.count(clock) == 1
 data = data.replace(clock, pathlib.Path("wifi.html").read_bytes() + clock)
+# Suspend DOM updates, leaving controller keepalives and stale data checks intact.
+assert data.count(b"  function render() {") == 1
+data = data.replace(b"  function render() {", b"""
+  var piloteIdle=false, piloteDirty=false;
+  window.piloteSaver=function(idle){
+    piloteIdle=idle;
+    if(!idle && piloteDirty){piloteDirty=false;render();}
+  };
+  function render() {
+    if(piloteIdle){piloteDirty=true;return;}""")
+data = data.replace(b"function queueRender() {", b"function queueRender() { if(piloteIdle){piloteDirty=true;return;}")
+data = data.replace(b"var now=new Date();document.getElementById('current-time')",b"var now=new Date();if(!piloteIdle)document.getElementById('current-time')")
 assets = pathlib.Path("build/assets")
 assets.mkdir(parents=True, exist_ok=True)
 (assets/"panel.html").write_bytes(data)
