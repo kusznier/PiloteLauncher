@@ -2,6 +2,12 @@
 
 Pełnoekranowy ekran główny Androida dla panelu WWW w kamperze. Testowany na Samsungu SM-T710 z LineageOS 21 (Android 14). Nie wymaga roota. Skrót przeglądarki otwiera Jelly z LineageOS.
 
+## Start i wybudzanie
+
+Domyślnie po uruchomieniu otwiera się wbudowany panel kampera. Własny adres WWW ma pierwszeństwo, dopóki go nie usuniesz. Ikona obok zegara oznacza połączenie Wi-Fi, niezależnie od internetu i stanu sterownika.
+
+Na zasilaniu zewnętrznym wbudowany panel i demo włączają czarny wygaszacz 6 sekund przed systemowym limitem bezczynności. Stuknij dwukrotnie, aby go zamknąć. Ustawienie **Wybudzanie 2× na zasilaniu** wyłącza lub włącza ten tryb. Urządzenie pozostaje aktywne, co zwiększa pobór energii względem uśpienia. Po uśpieniu sprzętowym użyj Home lub Power. Launcher nie zmienia systemowej blokady ekranu ani ustawień ładowania.
+
 ## Obsługa
 
 1. **Demo · bez połączenia** uruchamia wbudowany [Xperience 2.0](https://github.com/kusznier/Pilote_camper_web_interface/tree/f3006538c55f90ef8aa1b933703304be6eefd0a7) z przykładowymi danymi. W tej wersji panelu połączenie ze sterownikiem jest wycięte, a WebView blokuje sieć. Zmiany symulacji resetują się po wyjściu.

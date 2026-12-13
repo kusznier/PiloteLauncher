@@ -12,6 +12,9 @@ if hashlib.sha256(data).hexdigest() != "261cc7aeb06869ac894f8cc5df461df507434207
     raise ValueError("Unexpected panel version")
 css = pathlib.Path("tablet.css").read_bytes()
 data = data.replace(b"</head>", b"<style>" + css + b"</style></head>")
+clock = b'<div id="current-time"'
+assert data.count(clock) == 1
+data = data.replace(clock, pathlib.Path("wifi.html").read_bytes() + clock)
 assets = pathlib.Path("build/assets")
 assets.mkdir(parents=True, exist_ok=True)
 (assets/"panel.html").write_bytes(data)

@@ -65,15 +65,18 @@ public class Main extends Activity {
     setContentView(root);
     prefs = getSharedPreferences("pilot", 0);
     url = prefs.getString("url", "");
+    registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     home();
   }
   void home() {
     if (url.isEmpty())
-      menu();
+      openPanel(false);
     else
       open();
   }
   void clear() {
+    idle.removeCallbacks(darken);
+    shade = null;
     timer.removeCallbacksAndMessages(null);
     root.removeAllViews();
     if (web != null) {
@@ -181,7 +184,9 @@ public class Main extends Activity {
     scroll.addView(list);
     row(list, text("Ustawienia Pilote", 26, WHITE), 64, 0);
     String[] labels = {"Adres panelu WWW", "Domyślny ekran główny", "Sieć Wi-Fi",
-        "Ustawienia Androida", "Informacje o aplikacji", "Wróć do menu"};
+        "Ustawienia Androida", "Informacje o aplikacji",
+        "Wybudzanie 2× na zasilaniu  ·  " + (prefs.getBoolean("saver", true) ? "wł." : "wył."),
+        "Wróć do menu"};
     Runnable[] actions = {this::edit,
         ()
             -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)),
@@ -192,18 +197,22 @@ public class Main extends Activity {
         ()
             -> launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + getPackageName()))),
-        () -> {}};
+        this::toggleSaver, () -> {}};
     for (int i = 0; i < labels.length; i++) {
       Runnable action = actions[i];
       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, d(58), 1);
       lp.topMargin = d(10);
-      list.addView(button(labels[i], i == 5, () -> {
+      list.addView(button(labels[i], i == 6, () -> {
         sheet.dismiss();
         action.run();
       }), lp);
     }
     sheet.setContentView(scroll);
     sheet.show();
+  }
+  void toggleSaver() {
+    prefs.edit().putBoolean("saver", !prefs.getBoolean("saver", true)).apply();
+    settings();
   }
   void edit() {
     EditText input = new EditText(this);
@@ -275,6 +284,10 @@ public class Main extends Activity {
           offline();
       }
       public void onPageFinished(WebView w, String u) {
+        if (w == web && bundled) {
+          wifi();
+          arm();
+        }
         if (w == web && !failed)
           attempts = 0;
       }
@@ -337,6 +350,10 @@ public class Main extends Activity {
   }
   protected void onNewIntent(Intent i) {
     super.onNewIntent(i);
+    if (shade != null) {
+      reveal();
+      return;
+    }
     if (web == null)
       home();
     else if (bundled)
@@ -350,6 +367,8 @@ public class Main extends Activity {
   protected void onResume() {
     super.onResume();
     front = true;
+    wifi();
+    arm();
     full();
     refresh();
     if (web != null) {
@@ -360,16 +379,24 @@ public class Main extends Activity {
   }
   protected void onPause() {
     front = false;
+    idle.removeCallbacks(darken);
+    timer.removeCallbacks(wifiTick);
     if (web != null)
       web.onPause();
     super.onPause();
   }
   public void onWindowFocusChanged(boolean f) {
     super.onWindowFocusChanged(f);
-    if (f)
+    if (f) {
       full();
+      arm();
+    }
   }
   public void onBackPressed() {
+    if (shade != null) {
+      reveal();
+      return;
+    }
     if (web != null) {
       if (!bundled && !failed && web.canGoBack() && !url.equals(web.getUrl()))
         web.goBack();
@@ -380,7 +407,89 @@ public class Main extends Activity {
     else
       moveTaskToBack(true);
   }
+  // Hardware sleep remains under Android control. Only cover the plugged-in panel.
+  final Handler idle = new Handler(Looper.getMainLooper());
+  View shade;
+  boolean powered;
+  final BroadcastReceiver power = new BroadcastReceiver() {
+    public void onReceive(Context c, Intent i) {
+      boolean wasPowered = powered;
+      powered = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+      if (!powered)
+        reveal();
+      else if (!wasPowered)
+        arm();
+    }
+  };
+  final Runnable darken = () -> {
+    if (!front || !hasWindowFocus() || !powered || web == null || !bundled || shade != null)
+      return;
+    shade = new View(this);
+    shade.setBackgroundColor(Color.BLACK);
+    shade.setKeepScreenOn(true);
+    shade.setContentDescription("Wygaszacz Pilote");
+    GestureDetector taps = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+      public boolean onDown(MotionEvent e) {
+        return true;
+      }
+      public boolean onDoubleTapEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_UP)
+          reveal();
+        return true;
+      }
+    });
+    shade.setOnTouchListener((v, e) -> {
+      taps.onTouchEvent(e);
+      return true;
+    });
+    root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
+  };
+  void arm() {
+    idle.removeCallbacks(darken);
+    if (front && powered && bundled && web != null && shade == null
+        && prefs.getBoolean("saver", true)) {
+      int ms =
+          Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, 60000);
+      idle.postDelayed(darken, Math.max(5000, ms - 6000));
+    }
+  }
+  void reveal() {
+    if (shade != null) {
+      root.removeView(shade);
+      shade = null;
+    }
+    arm();
+  }
+  public void onUserInteraction() {
+    super.onUserInteraction();
+    if (shade == null)
+      arm();
+  }
+  void wifi() {
+    if (!bundled || web == null || !front)
+      return;
+    ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+    boolean up = false;
+    for (Network n : cm.getAllNetworks()) {
+      NetworkCapabilities caps = cm.getNetworkCapabilities(n);
+      if (caps != null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+          && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+        up = true;
+        break;
+      }
+    }
+    web.evaluateJavascript("(function(){var w=document.getElementById('wifi');if(!w)return;"
+            + "w.style.color='" + (up ? "#47e3c2" : "#ff976f") + "';"
+            + "w.setAttribute('aria-label','" + (up ? "Wi-Fi połączone" : "Brak Wi-Fi") + "');"
+            + "document.getElementById('wifi-off').style.display='" + (up ? "none" : "block")
+            + "';})()",
+        null);
+    timer.removeCallbacks(wifiTick);
+    timer.postDelayed(wifiTick, 4000);
+  }
+  final Runnable wifiTick = this::wifi;
   protected void onDestroy() {
+    unregisterReceiver(power);
     clear();
     super.onDestroy();
   }
