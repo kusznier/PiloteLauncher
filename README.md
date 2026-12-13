@@ -1,0 +1,24 @@
+# Pilote Launcher
+
+Pełnoekranowy ekran główny Androida dla panelu WWW w kamperze. Testowany na Samsungu SM-T710 z LineageOS 21 (Android 14). Nie wymaga roota. Skrót przeglądarki otwiera Jelly z LineageOS.
+
+## Obsługa
+
+1. **Demo · bez połączenia** uruchamia wbudowany [Xperience 2.0](https://github.com/kusznier/Pilote_camper_web_interface/tree/f3006538c55f90ef8aa1b933703304be6eefd0a7) z przykładowymi danymi. W tej wersji panelu połączenie ze sterownikiem jest wycięte, a WebView blokuje sieć. Zmiany symulacji resetują się po wyjściu.
+2. **Panel kampera** otwiera oryginalny HTML. Początkowo także wyświetla dane DEMO. Do pracy z urządzeniem wybierz w panelu Settings → Camper Wi-Fi, wpisz adres sterownika i użyj Connect. Potwierdź stan ONLINE i aktualność danych. Sterowanie wymaga osobnego odblokowania. Nie używaj aplikacji jako jedynego sposobu obsługi urządzeń.
+3. **Home** lub **Wstecz** zamyka wbudowany panel i wraca do launchera. Gdy włączysz automatyczne łączenie w panelu, dotyczy ono otwierania tego panelu.
+4. **Ustawienia → Adres panelu WWW** pozwala skonfigurować dodatkową stronę HTTP lub HTTPS otwieraną przy starcie. Używaj zaufanych stron. WebView włącza JavaScript i pamięć DOM. HTTP przesyła dane bez szyfrowania. W tej przeglądarce przycisk ☰ otwiera menu. Przytrzymanie przesuwa go między rogami. Usunięcie adresu nie czyści ciasteczek.
+5. Poprzedni launcher przywrócisz przez **Ustawienia → Domyślny ekran główny → Trebuchet**.
+
+Dla dodatkowej strony WWW po błędzie sieci podczas ładowania głównej strony GET aplikacja ponawia otwarcie adresu startowego po 5, 10, 20, 40 i dalej co 60 sekund. Adres startowy powinien tylko wyświetlać panel. Aplikacja nie blokuje dostępu do Androida.
+
+## Budowanie
+
+Skrypt panel.py wymaga Python 3. Pobiera wskazaną wersję HTML i sprawdza SHA-256. Możesz również podać lokalną ścieżkę do tego pliku jako argument build.sh. Wymagane są JDK, Android SDK Platform 36, Build Tools 37 oraz zip. Ustaw ANDROID_JAR na ścieżkę do android.jar i ANDROID_BUILD_TOOLS na katalog zawierający aapt2, apksigner, zipalign i d8. KEYFILE i PASSFILE muszą wskazywać na własny magazyn klucza i plik z hasłem poza repozytorium. Użyj tego samego hasła do klucza i magazynu.
+
+```sh
+bash build.sh
+adb install --no-streaming --no-incremental -r Pilote.apk
+```
+
+Android przyjmie aktualizację tylko z tym samym podpisem. Zachowaj swój klucz. Nie publikuj go w repozytorium.

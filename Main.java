@@ -1,0 +1,359 @@
+package pl.pilote.panel;
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.graphics.drawable.*;
+import android.net.*;
+import android.os.*;
+import android.provider.Settings;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+
+public class Main extends Activity {
+  static final int BG = 0xff0a151d, CARD = 0xff192c38, TEAL = 0xff79e6c5, WHITE = 0xfff3fafb,
+                   MUTED = 0xffa4bdc8;
+  FrameLayout root;
+  WebView web;
+  TextView status;
+  String url;
+  boolean bundled;
+  SharedPreferences prefs;
+  Handler timer = new Handler(Looper.getMainLooper());
+  boolean failed, front;
+  int attempts;
+  int d(int n) {
+    return Math.round(n * getResources().getDisplayMetrics().density);
+  }
+  GradientDrawable box(int color, int r) {
+    GradientDrawable b = new GradientDrawable();
+    b.setColor(color);
+    b.setCornerRadius(d(r));
+    return b;
+  }
+  TextView text(String s, int size, int color) {
+    TextView v = new TextView(this);
+    v.setText(s);
+    v.setTextSize(size);
+    v.setTextColor(color);
+    v.setGravity(Gravity.CENTER);
+    return v;
+  }
+  TextView button(String s, boolean main, Runnable action) {
+    TextView v = text(s, main ? 19 : 16, main ? BG : WHITE);
+    v.setTypeface(Typeface.create("sans-serif-medium", 0));
+    v.setBackground(new RippleDrawable(
+        android.content.res.ColorStateList.valueOf(0x4479e6c5), box(main ? TEAL : CARD, 16), null));
+    v.setPadding(d(12), 0, d(12), 0);
+    v.setMinHeight(d(56));
+    v.setOnClickListener(x -> action.run());
+    return v;
+  }
+  void row(LinearLayout l, View v, int h, int gap) {
+    LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, h < 0 ? h : d(h));
+    p.topMargin = d(gap);
+    l.addView(v, p);
+  }
+  void full() {
+    getWindow().getDecorView().setSystemUiVisibility(5894);
+  }
+  public void onCreate(Bundle b) {
+    super.onCreate(b);
+    getWindow().setNavigationBarColor(BG);
+    root = new FrameLayout(this);
+    root.setBackgroundColor(BG);
+    setContentView(root);
+    prefs = getSharedPreferences("pilot", 0);
+    url = prefs.getString("url", "");
+    home();
+  }
+  void home() {
+    if (url.isEmpty())
+      menu();
+    else
+      open();
+  }
+  void clear() {
+    timer.removeCallbacksAndMessages(null);
+    root.removeAllViews();
+    if (web != null) {
+      web.stopLoading();
+      web.destroy();
+      web = null;
+    }
+    status = null;
+    failed = false;
+  }
+  void menu() {
+    clear();
+    full();
+    ScrollView scroll = new ScrollView(this);
+    scroll.setFillViewport(true);
+    root.addView(scroll);
+    LinearLayout outer = new LinearLayout(this);
+    outer.setGravity(Gravity.CENTER);
+    outer.setPadding(d(22), d(22), d(22), d(22));
+    scroll.addView(outer);
+    LinearLayout l = new LinearLayout(this);
+    l.setOrientation(1);
+    outer.addView(l,
+        new LinearLayout.LayoutParams(
+            Math.min(d(500), getResources().getDisplayMetrics().widthPixels - d(44)), -2));
+    ImageView icon = new ImageView(this);
+    icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+    row(l, icon, 64, 0);
+    TextView brand = text("P I L O T E", 15, TEAL);
+    brand.setLetterSpacing(.15f);
+    row(l, brand, -2, 14);
+    TextClock time = new TextClock(this);
+    time.setTextSize(68);
+    time.setTextColor(WHITE);
+    time.setGravity(17);
+    time.setTypeface(Typeface.create("sans-serif-light", 0));
+    time.setFormat24Hour("HH:mm");
+    time.setFormat12Hour("HH:mm");
+    row(l, time, -2, 2);
+    status = text("", 15, MUTED);
+    row(l, status, -2, 2);
+    refresh();
+    row(l, button("Panel kampera", true, () -> openPanel(false)), 62, 18);
+    row(l, button("Demo  ·  bez połączenia", false, () -> openPanel(true)), 56, 10);
+    if (!url.isEmpty())
+      row(l, button("Panel WWW", false, this::open), 56, 10);
+    LinearLayout pair = new LinearLayout(this);
+    row(l, pair, 60, 12);
+    pair.addView(
+        button("Przeglądarka", false,
+            ()
+                -> launch(new Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setClassName("org.lineageos.jelly", "org.lineageos.jelly.MainActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))),
+        new LinearLayout.LayoutParams(0, -1, 1));
+    pair.addView(new Space(this), d(12), 1);
+    pair.addView(
+        button("Ustawienia", false, this::settings), new LinearLayout.LayoutParams(0, -1, 1));
+    row(l,
+        text(url.isEmpty() ? "Opcjonalny adres WWW dodasz w ustawieniach."
+                           : "Panel  ·  " + Uri.parse(url).getHost(),
+            14, MUTED),
+        -2, 18);
+  }
+  void refresh() {
+    if (status == null)
+      return;
+    ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+    NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
+    String state = n == null                                 ? "Brak sieci"
+        : n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
+        : n.hasTransport(NetworkCapabilities.TRANSPORT_VPN)  ? "VPN"
+                                                             : "Sieć";
+    status.setText(state + "    •    Bateria "
+        + getSystemService(BatteryManager.class).getIntProperty(4) + "%");
+    timer.removeCallbacks(tick);
+    timer.postDelayed(tick, 5000);
+  }
+  Runnable tick = this::refresh;
+  void launch(Intent i) {
+    try {
+      startActivity(i);
+    } catch (Exception e) {
+      Toast.makeText(this, "Nie można otworzyć aplikacji", 0).show();
+    }
+  }
+  void settings() {
+    new AlertDialog.Builder(this)
+        .setTitle("Pilote")
+        .setItems(new String[] {"Adres panelu WWW", "Domyślny ekran główny", "Sieć Wi-Fi",
+                      "Ustawienia Androida", "Informacje o aplikacji"},
+            (x, i) -> {
+              if (i == 0)
+                edit();
+              else if (i == 4)
+                launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+              else
+                launch(new Intent(new String[] {"", Settings.ACTION_HOME_SETTINGS,
+                    Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_SETTINGS}[i]));
+            })
+        .show();
+  }
+  void edit() {
+    EditText input = new EditText(this);
+    input.setSingleLine();
+    input.setInputType(17);
+    input.setHint("http://192.168.1.10:8080/");
+    input.setText(url);
+    input.setSelectAllOnFocus(true);
+    AlertDialog a = new AlertDialog.Builder(this)
+                        .setTitle("Adres panelu kampera")
+                        .setMessage("Podaj pełny adres z http:// lub https://. Używaj HTTP tylko w "
+                            + "zaufanej sieci lokalnej.")
+                        .setView(input)
+                        .setPositiveButton("Zapisz i otwórz", null)
+                        .setNegativeButton("Anuluj", null)
+                        .setNeutralButton("Usuń adres", (q, i) -> save(""))
+                        .show();
+    a.getButton(-1).setOnClickListener(v -> {
+      String s = input.getText().toString().trim();
+      try {
+        java.net.URI u = new java.net.URI(s);
+        if (u.getHost() == null || u.getUserInfo() != null || u.getPort() > 65535
+            || !("https".equalsIgnoreCase(u.getScheme())
+                || "http".equalsIgnoreCase(u.getScheme())))
+          throw new Exception();
+      } catch (Exception e) {
+        input.setError("Sprawdź adres i protokół");
+        return;
+      }
+      a.dismiss();
+      save(s);
+    });
+  }
+  void save(String s) {
+    prefs.edit().putString("url", s).apply();
+    url = s;
+    home();
+  }
+  void open() {
+    showPage(null);
+  }
+  void openPanel(boolean demo) {
+    showPage(demo ? "demo" : "panel");
+  }
+  void showPage(String asset) {
+    clear();
+    bundled = asset != null;
+    boolean demo = "demo".equals(asset);
+    full();
+    attempts = 0;
+    web = new WebView(this);
+    web.setBackgroundColor(BG);
+    root.addView(web);
+    WebSettings s = web.getSettings();
+    s.setBlockNetworkLoads(demo);
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setMediaPlaybackRequiresUserGesture(true);
+    web.setWebChromeClient(new WebChromeClient());
+    web.setWebViewClient(new WebViewClient() {
+      public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
+        String p = r.getUrl().getScheme();
+        return bundled || !"http".equals(p) && !"https".equals(p);
+      }
+      public void onReceivedError(WebView w, WebResourceRequest r, WebResourceError e) {
+        if (!bundled && w == web && r.isForMainFrame() && "GET".equals(r.getMethod()))
+          offline();
+      }
+      public void onPageFinished(WebView w, String u) {
+        if (w == web && !failed)
+          attempts = 0;
+      }
+    });
+    TextView key = button("☰", false, this::menu);
+    key.setContentDescription("Menu Pilote");
+    key.setAlpha(.84f);
+    FrameLayout.LayoutParams p =
+        new FrameLayout.LayoutParams(d(52), d(56), Gravity.END | Gravity.BOTTOM);
+    p.setMargins(0, 0, d(12), d(12));
+    if (!bundled) root.addView(key, p);
+    key.setOnLongClickListener(v -> {
+      p.gravity = Gravity.END
+          | ((p.gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM ? Gravity.TOP
+                                                                           : Gravity.BOTTOM);
+      p.topMargin = d(12);
+      v.setLayoutParams(p);
+      return true;
+    });
+    if (!bundled) {
+      web.loadUrl(url);
+      return;
+    }
+    try (java.io.InputStream in = getAssets().open(asset + ".html");
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+      byte[] buf = new byte[16384];
+      int count;
+      while ((count = in.read(buf)) != -1) out.write(buf, 0, count);
+      String base = demo ? "https://demo.pilote.invalid/" : "http://panel.pilote.invalid/";
+      web.loadDataWithBaseURL(base, out.toString("UTF-8"), "text/html", "UTF-8", null);
+    } catch (java.io.IOException e) {
+      menu();
+      Toast.makeText(this, "Nie można wczytać panelu", Toast.LENGTH_LONG).show();
+    }
+  }
+  void offline() {
+    if (failed)
+      return;
+    failed = true;
+    web.setVisibility(View.INVISIBLE);
+    int seconds = Math.min(60, 5 << Math.min(4, attempts++));
+    TextView retry =
+        button("Panel niedostępny  ·  Ponów teraz\nNastępna próba za " + seconds + " s", false,
+            this::reload);
+    root.addView(retry, new FrameLayout.LayoutParams(-2, -2, 17));
+    timer.postDelayed(() -> {
+      if (front && failed)
+        reload();
+    }, seconds * 1000L);
+  }
+  void reload() {
+    if (web == null || !failed)
+      return;
+    timer.removeCallbacksAndMessages(null);
+    root.removeViewAt(2);
+    web.setVisibility(View.VISIBLE);
+    failed = false;
+    web.loadUrl(url);
+  }
+  protected void onNewIntent(Intent i) {
+    super.onNewIntent(i);
+    if (web == null)
+      home();
+    else if (bundled)
+      menu();
+    else if (failed)
+      reload();
+    else if (!url.equals(web.getUrl()))
+      web.loadUrl(url);
+    full();
+  }
+  protected void onResume() {
+    super.onResume();
+    front = true;
+    full();
+    refresh();
+    if (web != null) {
+      web.onResume();
+      if (failed)
+        reload();
+    }
+  }
+  protected void onPause() {
+    front = false;
+    if (web != null)
+      web.onPause();
+    super.onPause();
+  }
+  public void onWindowFocusChanged(boolean f) {
+    super.onWindowFocusChanged(f);
+    if (f)
+      full();
+  }
+  public void onBackPressed() {
+    if (web != null) {
+      if (!bundled && !failed && web.canGoBack() && !url.equals(web.getUrl()))
+        web.goBack();
+      else
+        menu();
+    } else if (!url.isEmpty())
+      open();
+    else
+      moveTaskToBack(true);
+  }
+  protected void onDestroy() {
+    clear();
+    super.onDestroy();
+  }
+}

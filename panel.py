@@ -1,0 +1,25 @@
+"""Bundle a verified revision of the owner's dashboard and an isolated demo."""
+import hashlib
+import pathlib
+import sys
+import urllib.request
+
+revision = "f3006538c55f90ef8aa1b933703304be6eefd0a7"
+source = f"https://raw.githubusercontent.com/kusznier/Pilote_camper_web_interface/{revision}/index.html"
+data = (pathlib.Path(sys.argv[1]).read_bytes() if len(sys.argv)>1
+        else urllib.request.urlopen(source, timeout=30).read())
+if hashlib.sha256(data).hexdigest() != "261cc7aeb06869ac894f8cc5df461df507434207ab4203abbbf76c7c689f9b00":
+    raise ValueError("Unexpected panel version")
+assets = pathlib.Path("build/assets")
+assets.mkdir(parents=True, exist_ok=True)
+(assets/"panel.html").write_bytes(data)
+demo = data.decode().replace("<head>", """<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">""")
+a = demo.index("  function connect() {")
+b = demo.index("  function toggleDemo", a)
+demo = demo[:a] + "  function connect() {toast('Offline demo');}\n" + demo[b:]
+demo = demo.replace("new WebSocket(state.url)", "null")
+demo = demo.replace('data-action="connect">Connect (live mode)', 'disabled>Offline demo')
+demo = demo.replace('data-action="disconnect"', 'disabled').replace('id="auto-connect"', 'disabled id="auto-connect"')
+assert "new WebSocket" not in demo and "state.mode='live'" not in demo
+(assets/"demo.html").write_text(demo, encoding="utf-8")
