@@ -1,0 +1,110 @@
+Dashboard|Pulpit|Accueil
+Controls|Sterowanie|Commandes
+Energy|Energia|Énergie
+Settings|Ustawienia|Réglages
+DEMO MODE - sample readings; no commands are sent to real equipment|DEMO · Przykładowe dane. Polecenia nie trafiają do urządzeń.|DÉMO · Données simulées. Aucune commande envoyée aux appareils.
+Touch to wake the screen|Dotknij, aby wybudzić|Touchez pour réveiller l’écran
+Inside|Wewnątrz|Intérieur
+Outside|Na zewnątrz|Extérieur
+Battery|Akumulator|Batterie
+IBS SOC (1 of 2)|IBS SOC (1 z 2)|IBS SOC (1 sur 2)
+Discharging|Rozładowanie|Décharge
+Charging|Ładowanie|Charge
+IBS SOC may be inaccurate|SOC może być niedokładny|SOC approximatif
+Waiting for battery data|Czekam na dane akumulatora|Données de batterie en attente
+WARNING: low voltage|UWAGA! Niskie napięcie|ATTENTION ! Tension faible
+(only 1 of 2 batteries measured)|(pomiar 1 z 2 akumulatorów)|(mesure sur 1 batterie sur 2)
+Fresh water|Czysta woda|Eau propre
+Grey water|Szara woda|Eaux grises
+Device status (status only)|Stan urządzeń · podgląd|État des appareils · lecture seule
+Lights|Światła|Éclairage
+Pump|Pompa|Pompe
+On|Wł.|Actif
+Off|Wył.|Arrêt
+No data|Brak danych|Aucune donnée
+Waiting for confirmation|Czekam na potwierdzenie|Confirmation en attente
+Solar (Scheiber)|Solar (Scheiber)|Solaire (Scheiber)
+Device controls|Sterowanie urządzeniami|Commande des appareils
+Lights, pump and AUX — states confirmed by Scheiber|Światła, pompa i AUX · stan potwierdzany przez Scheiber|Éclairage, pompe et AUX · état confirmé par Scheiber
+Water pump|Pompa wody|Pompe à eau
+Master switch - turn off devices|Wyłącznik główny|Interrupteur général
+Slide to turn off|Przesuń, aby wyłączyć|Glisser pour éteindre
+Disabled in live mode|Niedostępne w trybie rzeczywistym|Désactivé en mode réel
+Master OFF is simulated; no physical commands are sent.|Symulacja wyłączenia. Bez poleceń do urządzeń.|Arrêt simulé. Aucune commande envoyée.
+Demo mode does not alter real device states.|Demo nie zmienia stanu urządzeń.|La démo ne modifie pas les appareils.
+Master OFF is disabled until the OEM general_off_command mapping is verified.|Wyłącznik główny jest zablokowany do czasu weryfikacji polecenia producenta.|Arrêt général désactivé en attendant la vérification de la commande constructeur.
+Live mode: individual Dc ON/OFF commands. No automatic retries. Truma controls remain disabled.|Pojedyncze polecenia DC bez automatycznych powtórzeń. Sterowanie Trumą wyłączone.|Commandes DC individuelles sans répétition automatique. Commandes Truma désactivées.
+Controls locked|Sterowanie zablokowane|Commandes verrouillées
+Controls unlocked|Sterowanie odblokowane|Commandes déverrouillées
+READ ONLY|TYLKO ODCZYT|LECTURE SEULE
+CONTROLS ACTIVE|STEROWANIE AKTYWNE|COMMANDES ACTIVES
+Unlock|Odblokuj|Déverrouiller
+Lock|Zablokuj|Verrouiller
+Unlock manually. The button changes color only after the controller confirms the new state.|Odblokuj ręcznie. Kolor przycisku zmieni się po potwierdzeniu przez sterownik.|Déverrouillez manuellement. La couleur change après confirmation du contrôleur.
+Commands are sent only on tap. Locking the controls does not change device states.|Dotknięcie wysyła polecenie. Blokada nie zmienia stanu urządzeń.|Touchez pour envoyer une commande. Le verrouillage ne modifie pas les appareils.
+Space heating and hot water|Ogrzewanie i ciepła woda|Chauffage et eau chaude
+Room|Wnętrze|Habitacle
+Hot water|Ciepła woda|Eau chaude
+Ventilation|Wentylacja|Ventilation
+Target temperature|Temperatura docelowa|Température cible
+Heating mode|Tryb ogrzewania|Mode de chauffage
+Gas|Gaz|Gaz
+Boost|Szybkie|Rapide
+Water heating is separate from space heating. Available functions depend on the Truma controller.|Woda jest ogrzewana niezależnie od wnętrza. Funkcje zależą od sterownika Truma.|L’eau est chauffée séparément de l’habitacle. Les fonctions dépendent du contrôleur Truma.
+Fan speed display and planned selection. Available modes require validation with the Truma controller.|Podgląd prędkości nawiewu. Tryby wymagają weryfikacji ze sterownikiem Truma.|Affichage de la vitesse de ventilation. Modes à valider avec le contrôleur Truma.
+The Truma menu is a conceptual representation. In demo mode all selections are simulated locally.|Menu Truma jest poglądowe. Wszystkie wybory w demo są symulowane lokalnie.|Menu Truma indicatif. En démo, les choix sont simulés localement.
+Scheiber reports no active Truma controller. The menu remains visible, but physical controls are disabled.|Brak aktywnego sterownika Truma. Menu widoczne, sterowanie wyłączone.|Aucun contrôleur Truma actif. Menu visible, commandes désactivées.
+Truma: no active controller reported (heater_type: NONE)|Truma · brak aktywnego sterownika|Truma · aucun contrôleur actif
+Bank 12 V / 400 Ah · IBS diagnostic readings|Bank 12 V / 400 Ah · diagnostyka IBS|Parc 12 V / 400 Ah · diagnostic IBS
+Voltage|Napięcie|Tension
+IBS current|Prąd IBS|Courant IBS
+Solar|Solar|Solaire
+IBS temperature|Temperatura IBS|Température IBS
+Scheiber reading|Odczyt Scheiber|Mesure Scheiber
+May not include both batteries|Może obejmować tylko jeden akumulator|Peut ne couvrir qu’une batterie
+Scheiber sensor|Czujnik Scheiber|Capteur Scheiber
+Battery equipped with IBS|Akumulator z IBS|Batterie avec IBS
+UNRELIABLE for the full 400 Ah bank|Niemiarodajne dla całego banku 400 Ah|Peu fiable pour les 400 Ah
+230 V shore power|Zasilanie 230 V|Secteur 230 V
+No data does not mean OFF|Brak danych nie oznacza wyłączenia|Absence de données ≠ arrêt
+Engine running|Praca silnika|Moteur en marche
+D_PLUS signal|Sygnał D_PLUS|Signal D_PLUS
+This example setup uses two parallel 200 Ah batteries, but the IBS measures only one. The indicated SOC must not be treated as an accurate SOC of the entire bank. No EMB settings are modified.|Dwa akumulatory 200 Ah pracują równolegle. IBS mierzy tylko jeden, więc SOC nie określa dokładnie stanu całego banku. Ustawienia EMB pozostają bez zmian.|Deux batteries de 200 Ah sont en parallèle. L’IBS n’en mesure qu’une. Le SOC ne représente pas précisément le parc entier. Aucun réglage EMB modifié.
+Connection settings, display mode, and dimming|Połączenie, ekran i wygaszanie|Connexion, affichage et veille
+Scheiber connection|Połączenie Scheiber|Connexion Scheiber
+Local tablet|Ten tablet|Tablette locale
+Camper Wi-Fi|Wi-Fi kampera|Wi-Fi du véhicule
+Custom URL|Własny URL|URL manuelle
+Tablet IP / Scheiber host|IP tabletu lub host Scheiber|IP de la tablette ou hôte Scheiber
+WebSocket URL (ws:// or wss://)|Adres WebSocket (ws:// lub wss://)|URL WebSocket (ws:// ou wss://)
+Target address|Adres docelowy|Adresse cible
+Connect automatically at startup|Połącz automatycznie przy starcie|Connexion automatique au démarrage
+Connect (live mode)|Połącz z kamperem|Connexion réelle
+Demo mode|Tryb demo|Mode démo
+Disconnect|Rozłącz|Déconnecter
+Offline demo|Demo offline|Démo hors ligne
+Display / idle behavior|Ekran i bezczynność|Affichage et veille
+Idle behavior|Po bezczynności|En cas d’inactivité
+Use Android system screen timeout|Użyj czasu wygaszania Androida|Délai de veille Android
+Dim the interface|Przyciemnij panel|Assombrir le panneau
+Do not dim in this app|Nie przyciemniaj panelu|Ne pas assombrir le panneau
+Dim after how many seconds?|Przyciemnij po ilu sekundach?|Délai en secondes
+Save display settings|Zapisz ustawienia|Enregistrer
+Test dimming|Test wygaszania|Tester la veille
+The client receives live data and sends ALIVE keepalives. If manually unlocked, it may send individual Dc ON/OFF commands for lights, pump, and AUX. It does not write EMB configuration.|Panel odbiera dane i wysyła ALIVE. Po ręcznym odblokowaniu steruje światłami, pompą i AUX. Nie zmienia konfiguracji EMB.|Le panneau reçoit les données et envoie ALIVE. Après déverrouillage manuel, il commande éclairage, pompe et AUX. La configuration EMB reste inchangée.
+Settings are stored locally in the browser. Dimming affects this interface only; controlling the physical display backlight or Android screen timeout requires APK integration.|Ustawienia są lokalne. Przyciemnianie dotyczy tylko panelu. Limit ekranu ustawia Android.|Réglages locaux. Seul le panneau est assombri. Android gère le délai de veille.
+No root or firmware modifications are required; the original Xperience installation remains untouched.|Bez roota i zmian fabrycznego Xperience.|Sans root ni modification du système Xperience d’origine.
+CONNECTING|ŁĄCZENIE|CONNEXION
+OFFLINE|ROZŁĄCZONO|HORS LIGNE
+Display settings saved|Zapisano ustawienia ekranu|Réglages enregistrés
+Master OFF simulated - no command was sent|Symulacja wyłączenia. Nie wysłano polecenia.|Arrêt simulé. Aucune commande envoyée.
+Demo mode. No physical devices are controlled.|Demo bez sterowania urządzeniami.|Démo sans commande réelle.
+Disconnected. Live readings are unavailable.|Rozłączono. Brak bieżących odczytów.|Déconnecté. Mesures indisponibles.
+Controls enabled for this session|Sterowanie aktywne w tej sesji|Commandes activées pour cette session
+No confirmed device state, connection, or control authorization|Brak potwierdzonego stanu, połączenia lub zgody na sterowanie|État, connexion ou autorisation manquants
+Failed to send command|Wysyłanie polecenia nie powiodło się|Échec de l’envoi
+Address must begin with ws:// or wss://|Adres musi zaczynać się od ws:// lub wss://|L’adresse doit commencer par ws:// ou wss://
+Device status|Stan urządzeń|État des appareils
+(status only)|(podgląd)|(lecture seule)
+YES|TAK|OUI
+NO|NIE|NON

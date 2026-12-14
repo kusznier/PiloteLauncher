@@ -1,4 +1,10 @@
-# Pilote Launcher
+# Pilote Launcher 1.5
+
+Polski · [English](README.en.md) · [Français](README.fr.md)
+
+Z panelu wybierz **Wstecz → Ustawienia → Język**. Wybór Polski, English albo Français jest zapisywany lokalnie i obejmuje launcher, panel oraz demo. Aplikacje zewnętrzne zachowują własny język.
+
+APK wymaga Androida 9 lub nowszego. Ekrany 1024 × 600 sprawdzono w Chromium na komputerze. Na Androidzie 4.4.2 można wypróbować demo-pl.html w zgodnej przeglądarce. Pliki HTML po budowie znajdziesz w build/browser. Panel korzysta z WebSocket. Nie zastępuje sprzętowego interfejsu USB, MCU ani CAN. Pozostaw oryginalny tablet podłączony do czasu potwierdzenia jego roli.
 
 Pełnoekranowy ekran główny Androida dla panelu WWW w kamperze. Testowany na Samsungu SM-T710 z LineageOS 21 (Android 14). Nie wymaga roota. Skrót przeglądarki otwiera Jelly z LineageOS.
 

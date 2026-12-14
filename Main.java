@@ -40,7 +40,9 @@ public class Main extends Activity {
     return v;
   }
   TextView button(String s, boolean main, Runnable action) {
-    TextView v = text(s, main ? 25 : 21, main ? BG : WHITE);
+    TextView v =
+        text(s, main ? 24 : (getResources().getConfiguration().screenWidthDp < 690 ? 15 : 19),
+            main ? BG : WHITE);
     v.setTypeface(Typeface.create("sans-serif-medium", 0));
     v.setBackground(new RippleDrawable(
         android.content.res.ColorStateList.valueOf(0x4479e6c5), box(main ? TEAL : CARD, 16), null));
@@ -129,14 +131,20 @@ public class Main extends Activity {
     status = text("", 15, MUTED);
     row(l, status, -2, 2);
     refresh();
-    row(l, button("Panel kampera", true, () -> openPanel(false)), tile, 18);
-    row(l, button("Demo  ·  bez połączenia", false, () -> openPanel(true)), tile, 10);
+    row(l,
+        button(
+            tr("Panel kampera", "Camper panel", "Tableau de bord"), true, () -> openPanel(false)),
+        tile, 18);
+    row(l,
+        button(tr("Demo  ·  bez połączenia", "Offline demo", "Démo hors ligne"), false,
+            () -> openPanel(true)),
+        tile, 10);
     if (!url.isEmpty())
-      row(l, button("Panel WWW", false, this::open), tile, 10);
+      row(l, button(tr("Panel WWW", "Web panel", "Panneau web"), false, this::open), tile, 10);
     LinearLayout pair = new LinearLayout(this);
     row(l, pair, tile, 12);
     pair.addView(
-        button("Przeglądarka", false,
+        button(tr("Przeglądarka", "Browser", "Navigateur"), false,
             ()
                 -> launch(new Intent(Intent.ACTION_MAIN)
                         .addCategory(Intent.CATEGORY_LAUNCHER)
@@ -144,13 +152,17 @@ public class Main extends Activity {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))),
         new LinearLayout.LayoutParams(0, -1, 1));
     pair.addView(new Space(this), d(12), 1);
-    pair.addView(button("Aplikacje", false, this::apps), new LinearLayout.LayoutParams(0, -1, 1));
+    pair.addView(button(tr("Aplikacje", "Apps", "Applications"), false, this::apps),
+        new LinearLayout.LayoutParams(0, -1, 1));
     pair.addView(new Space(this), d(12), 1);
-    pair.addView(
-        button("Ustawienia", false, this::settings), new LinearLayout.LayoutParams(0, -1, 1));
+    pair.addView(button(tr("Ustawienia", "Settings", "Réglages"), false, this::settings),
+        new LinearLayout.LayoutParams(0, -1, 1));
     row(l,
-        text(url.isEmpty() ? "Opcjonalny adres WWW dodasz w ustawieniach."
-                           : "Panel  ·  " + Uri.parse(url).getHost(),
+        text(url.isEmpty()
+                ? tr("Opcjonalny adres WWW dodasz w ustawieniach.",
+                      "Add a web address in Settings.",
+                      "Ajoutez une adresse web dans les réglages.")
+                : tr("Panel  ·  ", "Panel  ·  ", "Panneau  ·  ") + Uri.parse(url).getHost(),
             14, MUTED),
         -2, 18);
   }
@@ -159,11 +171,11 @@ public class Main extends Activity {
       return;
     ConnectivityManager cm = getSystemService(ConnectivityManager.class);
     NetworkCapabilities n = cm.getNetworkCapabilities(cm.getActiveNetwork());
-    String state = n == null                                 ? "Brak sieci"
+    String state = n == null ? tr("Brak sieci", "Offline", "Hors ligne")
         : n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
         : n.hasTransport(NetworkCapabilities.TRANSPORT_VPN)  ? "VPN"
-                                                             : "Sieć";
-    status.setText(state + "    •    Bateria "
+                                                             : tr("Sieć", "Network", "Réseau");
+    status.setText(state + tr("    •    Bateria ", "    •    Battery ", "    •    Batterie ")
         + getSystemService(BatteryManager.class).getIntProperty(4) + "%");
     timer.removeCallbacks(tick);
     timer.postDelayed(tick, 5000);
@@ -173,7 +185,10 @@ public class Main extends Activity {
     try {
       startActivity(i);
     } catch (Exception e) {
-      Toast.makeText(this, "Nie można otworzyć aplikacji", 0).show();
+      Toast
+          .makeText(this,
+              tr("Nie można otworzyć aplikacji", "Unable to open app", "Ouverture impossible"), 0)
+          .show();
     }
   }
   void apps() {
@@ -190,9 +205,9 @@ public class Main extends Activity {
     list.setOrientation(LinearLayout.VERTICAL);
     list.setBackgroundColor(BG);
     list.setPadding(d(18), d(8), d(18), d(14));
-    row(list, text("Aplikacje", 25, WHITE), 60, 0);
+    row(list, text(tr("Aplikacje", "Apps", "Applications"), 25, WHITE), 60, 0);
     GridLayout grid = new GridLayout(this);
-    int cols = Math.max(2, Math.min(5, getResources().getConfiguration().screenWidthDp / 174));
+    int cols = Math.max(2, Math.min(5, getResources().getConfiguration().screenWidthDp / 170));
     grid.setColumnCount(cols);
     for (android.content.pm.LauncherActivityInfo info : entries) {
       ComponentName target = info.getComponentName();
@@ -220,9 +235,37 @@ public class Main extends Activity {
     ScrollView scroll = new ScrollView(this);
     scroll.addView(grid);
     list.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-    row(list, button("Wróć do menu", true, sheet::dismiss), 56, 10);
+    row(list, button(tr("Wróć do menu", "Back to menu", "Retour au menu"), true, sheet::dismiss),
+        56, 10);
     sheet.setContentView(list);
     sheet.show();
+  }
+  String lang() {
+    return prefs.getString("lang", "pl");
+  }
+  String tr(String pl, String en, String fr) {
+    switch (lang()) {
+      case "fr":
+        return fr;
+      case "en":
+        return en;
+      default:
+        return pl;
+    }
+  }
+  void language() {
+    String[] codes = {"pl", "en", "fr"};
+    new AlertDialog.Builder(this)
+        .setTitle(tr("Język", "Language", "Langue"))
+        .setSingleChoiceItems(new String[] {"Polski", "English", "Français"},
+            java.util.Arrays.asList(codes).indexOf(lang()),
+            (dialog, which) -> {
+              prefs.edit().putString("lang", codes[which]).apply();
+              dialog.dismiss();
+              menu();
+              settings();
+            })
+        .show();
   }
   void settings() {
     Dialog sheet = new Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
@@ -233,12 +276,21 @@ public class Main extends Activity {
     list.setOrientation(LinearLayout.VERTICAL);
     list.setPadding(d(22), d(12), d(22), d(22));
     scroll.addView(list);
-    row(list, text("Ustawienia Pilote", 26, WHITE), 64, 0);
-    String[] labels = {"Adres panelu WWW", "Domyślny ekran główny", "Sieć Wi-Fi",
-        "Ustawienia Androida", "Informacje o aplikacji",
-        "Wybudzanie 2× na zasilaniu  ·  " + (prefs.getBoolean("saver", true) ? "wł." : "wył."),
-        "Wróć do menu"};
-    Runnable[] actions = {this::edit,
+    row(list, text(tr("Ustawienia Pilote", "Pilote settings", "Réglages de Pilote"), 26, WHITE), 64,
+        0);
+    String[] labels = {
+        tr("Język", "Language", "Langue") + "  ·  " + lang().toUpperCase(java.util.Locale.ROOT),
+        tr("Adres panelu WWW", "Web panel address", "Adresse du panneau web"),
+        tr("Domyślny ekran główny", "Default home app", "Écran d’accueil par défaut"),
+        tr("Sieć Wi-Fi", "Wi-Fi network", "Réseau Wi-Fi"),
+        tr("Ustawienia Androida", "Android settings", "Paramètres Android"),
+        tr("Informacje o aplikacji", "App info", "Infos sur l’application"),
+        tr("Wybudzanie 2× na zasilaniu  ·  ", "Double tap when plugged in  ·  ",
+            "Double toucher sur secteur  ·  ")
+            + (prefs.getBoolean("saver", true) ? tr("wł.", "On", "Activé")
+                                               : tr("wył.", "Off", "Désactivé")),
+        tr("Wróć do menu", "Back to menu", "Retour au menu")};
+    Runnable[] actions = {this::language, this::edit,
         ()
             -> launch(new Intent(Settings.ACTION_HOME_SETTINGS)),
         ()
@@ -253,7 +305,7 @@ public class Main extends Activity {
       Runnable action = actions[i];
       LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, d(58), 1);
       lp.topMargin = d(10);
-      list.addView(button(labels[i], i == 6, () -> {
+      list.addView(button(labels[i], i == labels.length - 1, () -> {
         sheet.dismiss();
         action.run();
       }), lp);
@@ -273,13 +325,20 @@ public class Main extends Activity {
     input.setText(url);
     input.setSelectAllOnFocus(true);
     AlertDialog a = new AlertDialog.Builder(this)
-                        .setTitle("Adres panelu kampera")
-                        .setMessage("Podaj pełny adres z http:// lub https://. Używaj HTTP tylko w "
-                            + "zaufanej sieci lokalnej.")
+                        .setTitle(tr("Adres panelu kampera", "Camper panel address",
+                            "Adresse du tableau de bord"))
+                        .setMessage(tr("Podaj pełny adres z http:// lub https://. Używaj HTTP "
+                                       + "tylko w zaufanej sieci lokalnej.",
+                            "Enter the full http:// or https:// address. Use HTTP only on a "
+                            + "trusted local network.",
+                            "Saisissez l’adresse complète avec http:// ou https://. Réservez HTTP "
+                            + "à un réseau local de confiance."))
                         .setView(input)
-                        .setPositiveButton("Zapisz i otwórz", null)
-                        .setNegativeButton("Anuluj", null)
-                        .setNeutralButton("Usuń adres", (q, i) -> save(""))
+                        .setPositiveButton(
+                            tr("Zapisz i otwórz", "Save and open", "Enregistrer et ouvrir"), null)
+                        .setNegativeButton(tr("Anuluj", "Cancel", "Annuler"), null)
+                        .setNeutralButton(tr("Usuń adres", "Remove address", "Supprimer l’adresse"),
+                            (q, i) -> save(""))
                         .show();
     a.getButton(-1).setOnClickListener(v -> {
       String s = input.getText().toString().trim();
@@ -290,7 +349,8 @@ public class Main extends Activity {
                 || "http".equalsIgnoreCase(u.getScheme())))
           throw new Exception();
       } catch (Exception e) {
-        input.setError("Sprawdź adres i protokół");
+        input.setError(tr("Sprawdź adres i protokół", "Check address and protocol",
+            "Vérifiez l’adresse et le protocole"));
         return;
       }
       a.dismiss();
@@ -344,7 +404,7 @@ public class Main extends Activity {
       }
     });
     TextView key = button("☰", false, this::menu);
-    key.setContentDescription("Menu Pilote");
+    key.setContentDescription(tr("Menu Pilote", "Pilote menu", "Menu Pilote"));
     key.setAlpha(.84f);
     FrameLayout.LayoutParams p =
         new FrameLayout.LayoutParams(d(52), d(56), Gravity.END | Gravity.BOTTOM);
@@ -363,7 +423,7 @@ public class Main extends Activity {
       web.loadUrl(url);
       return;
     }
-    try (java.io.InputStream in = getAssets().open(asset + ".html");
+    try (java.io.InputStream in = getAssets().open(asset + "-" + lang() + ".html");
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
       byte[] buf = new byte[16384];
       int count;
@@ -372,7 +432,12 @@ public class Main extends Activity {
       web.loadDataWithBaseURL(base, out.toString("UTF-8"), "text/html", "UTF-8", null);
     } catch (java.io.IOException e) {
       menu();
-      Toast.makeText(this, "Nie można wczytać panelu", Toast.LENGTH_LONG).show();
+      Toast
+          .makeText(this,
+              tr("Nie można wczytać panelu", "Panel failed to load",
+                  "Chargement du panneau impossible"),
+              Toast.LENGTH_LONG)
+          .show();
     }
   }
   void offline() {
@@ -381,9 +446,11 @@ public class Main extends Activity {
     failed = true;
     web.setVisibility(View.INVISIBLE);
     int seconds = Math.min(60, 5 << Math.min(4, attempts++));
-    TextView retry =
-        button("Panel niedostępny  ·  Ponów teraz\nNastępna próba za " + seconds + " s", false,
-            this::reload);
+    TextView retry = button(tr("Panel niedostępny  ·  Ponów teraz\nNastępna próba za ",
+                                "Panel unavailable  ·  Retry now\nNext attempt in ",
+                                "Panneau indisponible  ·  Réessayer\nNouvel essai dans ")
+            + seconds + " s",
+        false, this::reload);
     root.addView(retry, new FrameLayout.LayoutParams(-2, -2, 17));
     timer.postDelayed(() -> {
       if (front && failed)
@@ -482,7 +549,8 @@ public class Main extends Activity {
     shade = new View(this);
     shade.setBackgroundColor(Color.BLACK);
     shade.setKeepScreenOn(true);
-    shade.setContentDescription("Wygaszacz Pilote");
+    shade.setContentDescription(
+        tr("Wygaszacz Pilote", "Pilote screen saver", "Économiseur Pilote"));
     GestureDetector taps = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
       public boolean onDown(MotionEvent e) {
         return true;
@@ -556,7 +624,10 @@ public class Main extends Activity {
     }
     web.evaluateJavascript("(function(){var w=document.getElementById('wifi');if(!w)return;"
             + "w.style.color='" + (up ? "#47e3c2" : "#ff976f") + "';"
-            + "w.setAttribute('aria-label','" + (up ? "Wi-Fi połączone" : "Brak Wi-Fi") + "');"
+            + "w.setAttribute('aria-label','"
+            + (up ? tr("Wi-Fi połączone", "Wi-Fi connected", "Wi-Fi connecté")
+                  : tr("Brak Wi-Fi", "No Wi-Fi", "Wi-Fi déconnecté"))
+            + "');"
             + "document.getElementById('wifi-off').style.display='" + (up ? "none" : "block")
             + "';})()",
         null);

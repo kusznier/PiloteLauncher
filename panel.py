@@ -29,7 +29,6 @@ data = data.replace(b"function queueRender() {", b"function queueRender() { if(p
 data = data.replace(b"var now=new Date();document.getElementById('current-time')",b"var now=new Date();if(!piloteIdle)document.getElementById('current-time')")
 assets = pathlib.Path("build/assets")
 assets.mkdir(parents=True, exist_ok=True)
-(assets/"panel.html").write_bytes(data)
 demo = data.decode().replace("<head>", """<head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">""")
 a = demo.index("  function connect() {")
@@ -39,4 +38,23 @@ demo = demo.replace("new WebSocket(state.url)", "null")
 demo = demo.replace('data-action="connect">Connect (live mode)', 'disabled>Offline demo')
 demo = demo.replace('data-action="disconnect"', 'disabled').replace('id="auto-connect"', 'disabled id="auto-connect"')
 assert "new WebSocket" not in demo and "state.mode='live'" not in demo
-(assets/"demo.html").write_text(demo, encoding="utf-8")
+
+import json
+rows = [line.split("|") for line in pathlib.Path("translations.txt").read_text().splitlines()]
+script = pathlib.Path("translate.js").read_text()
+for i, lang in enumerate(("en", "pl", "fr")):
+    labels = {row[0]:row[i] for row in rows}
+    local = script.replace("LANG_CODE",lang).replace("DICTIONARY",json.dumps(labels,ensure_ascii=False))
+    confirm = ["Enable physical camper controls?\\n\\nThe buttons can turn the pump, lighting, or AUX on or off.",
+               "Włączyć sterowanie kamperem?\\n\\nPrzyciski mogą włączyć lub wyłączyć pompę, światła i AUX.",
+               "Activer les commandes réelles ?\\n\\nLes boutons permettent d’allumer ou de couper la pompe, l’éclairage et AUX."]
+    for name,html in (("panel",data.decode()),("demo",demo)):
+        assert confirm[0] in html
+        result = html.replace(confirm[0],confirm[i]).replace("</body>","<script>"+local+"</script></body>")
+        (assets/f"{name}-{lang}.html").write_text(result,encoding="utf-8")
+        # Browser edition does not have the Android network callback.
+        start=result.index('<svg id="wifi"')
+        result=result[:start]+result[result.index("</svg>",start)+6:]
+        target=pathlib.Path("build/browser")
+        target.mkdir(exist_ok=True)
+        (target/f"{name}-{lang}.html").write_text(result,encoding="utf-8")
