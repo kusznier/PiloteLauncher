@@ -1,4 +1,4 @@
-# Pilote Launcher 1.5
+# Pilote Launcher 1.5.1
 
 Polski · [English](README.en.md) · [Français](README.fr.md)
 
@@ -12,7 +12,7 @@ Pełnoekranowy ekran główny Androida dla panelu WWW w kamperze. Testowany na S
 
 Domyślnie po uruchomieniu otwiera się wbudowany panel kampera. Własny adres WWW ma pierwszeństwo, dopóki go nie usuniesz. Ikona obok zegara oznacza połączenie Wi-Fi, niezależnie od internetu i stanu sterownika.
 
-Na zasilaniu zewnętrznym wbudowany panel i demo włączają czarny wygaszacz 6 sekund przed systemowym limitem bezczynności. Stuknij dwukrotnie, aby go zamknąć. Ustawienie **Wybudzanie 2× na zasilaniu** wyłącza lub włącza ten tryb. Urządzenie pozostaje aktywne, co zwiększa pobór energii względem uśpienia. Po uśpieniu sprzętowym użyj Home lub Power. Launcher nie zmienia systemowej blokady ekranu ani ustawień ładowania.
+Na zasilaniu zewnętrznym lub przy aktywnym połączeniu danych USB wbudowany panel i demo włączają czarny wygaszacz 6 sekund przed systemowym limitem bezczynności. Stuknij dwukrotnie, aby go zamknąć. Ustawienie **Wybudzanie 2× na zasilaniu** wyłącza lub włącza ten tryb. Urządzenie pozostaje aktywne, co zwiększa pobór energii względem uśpienia. Po uśpieniu sprzętowym użyj Home lub Power. Launcher nie zmienia systemowej blokady ekranu ani ustawień ładowania.
 
 ## Aplikacje i wydajność
 

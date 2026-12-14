@@ -1,4 +1,4 @@
-# Pilote Launcher 1.5
+# Pilote Launcher 1.5.1
 
 [Polski](README.md) · [English](README.en.md) · Français
 
@@ -15,7 +15,7 @@
 
 ## Veille et matériel
 
-Sur alimentation externe, un écran noir apparaît environ six secondes avant la veille Android. Touchez deux fois pour le fermer. Cette option se désactive dans les réglages. Elle maintient Android actif et consomme davantage que la veille matérielle. Après une veille matérielle, utilisez Accueil ou Marche. Les mises à jour visuelles sont suspendues pendant l’écran noir. La liaison WebSocket et le contrôle de fraîcheur restent actifs. Sur SM-T710, le service Magisk facultatif lit le numéro de processus dans pilote-eco pour adapter les fréquences CPU. L’APK n’installe pas ce service et ne modifie ni la charge, ni le verrouillage, ni la barre des tâches.
+Sur alimentation externe ou avec une liaison de données USB active, un écran noir apparaît environ six secondes avant la veille Android. Touchez deux fois pour le fermer. Cette option se désactive dans les réglages. Elle maintient Android actif et consomme davantage que la veille matérielle. Après une veille matérielle, utilisez Accueil ou Marche. Les mises à jour visuelles sont suspendues pendant l’écran noir. La liaison WebSocket et le contrôle de fraîcheur restent actifs. Sur SM-T710, le service Magisk facultatif lit le numéro de processus dans pilote-eco pour adapter les fréquences CPU. L’APK n’installe pas ce service et ne modifie ni la charge, ni le verrouillage, ni la barre des tâches.
 
 Le format 1024 × 600 a été vérifié dans Chromium sur ordinateur. L’APK est incompatible avec Android 4.4.2. Essayez demo-fr.html dans un navigateur compatible. Le panneau communique par WebSocket. Il ne remplace pas l’interface USB, MCU ou CAN du constructeur. Conservez le matériel d’origine tant que son rôle reste à vérifier.
 

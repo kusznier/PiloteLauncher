@@ -1,4 +1,4 @@
-# Pilote Launcher 1.5
+# Pilote Launcher 1.5.1
 
 [Polski](README.md) · English · [Français](README.fr.md)
 
@@ -15,7 +15,7 @@ Full-screen home app for a motorhome. Tested on the Samsung SM-T710 with Lineage
 
 ## Standby and hardware
 
-On external power, a black overlay appears about six seconds before Android's screen timeout. Double tap to dismiss it. Disable this in Settings. It keeps Android awake and uses more power than hardware sleep. Use Home or Power after hardware sleep. While covered, the panel defers rendering but keeps WebSocket and stale-data checks running. The optional SM-T710 Magisk service uses the cached process ID in pilote-eco to select CPU limits. The APK does not install this service or change charging, lock screen or system taskbar settings.
+On external power or with an active USB data connection, a black overlay appears about six seconds before Android's screen timeout. Double tap to dismiss it. Disable this in Settings. It keeps Android awake and uses more power than hardware sleep. Use Home or Power after hardware sleep. While covered, the panel defers rendering but keeps WebSocket and stale-data checks running. The optional SM-T710 Magisk service uses the cached process ID in pilote-eco to select CPU limits. The APK does not install this service or change charging, lock screen or system taskbar settings.
 
 The 1024 × 600 layout was tested in desktop Chromium. The APK cannot run on Android 4.4.2. Test demo-en.html separately in a compatible browser. The panel uses WebSocket and does not replace an OEM USB, MCU or CAN interface. Keep the original hardware connected until verified.
 

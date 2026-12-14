@@ -67,7 +67,12 @@ public class Main extends Activity {
     setContentView(root);
     prefs = getSharedPreferences("pilot", 0);
     url = prefs.getString("url", "");
-    registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+    IntentFilter signals = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
+    signals.addAction(USB_STATE);
+    if (Build.VERSION.SDK_INT >= 33)
+      registerReceiver(power, signals, Context.RECEIVER_NOT_EXPORTED);
+    else
+      registerReceiver(power, signals);
     home();
   }
   void home() {
@@ -328,11 +333,11 @@ public class Main extends Activity {
                         .setTitle(tr("Adres panelu kampera", "Camper panel address",
                             "Adresse du tableau de bord"))
                         .setMessage(tr("Podaj pełny adres z http:// lub https://. Używaj HTTP "
-                                       + "tylko w zaufanej sieci lokalnej.",
+                                + "tylko w zaufanej sieci lokalnej.",
                             "Enter the full http:// or https:// address. Use HTTP only on a "
-                            + "trusted local network.",
+                                + "trusted local network.",
                             "Saisissez l’adresse complète avec http:// ou https://. Réservez HTTP "
-                            + "à un réseau local de confiance."))
+                                + "à un réseau local de confiance."))
                         .setView(input)
                         .setPositiveButton(
                             tr("Zapisz i otwórz", "Save and open", "Enregistrer et ouvrir"), null)
@@ -532,11 +537,16 @@ public class Main extends Activity {
   // Hardware sleep remains under Android control. Only cover the plugged-in panel.
   final Handler idle = new Handler(Looper.getMainLooper());
   View shade;
-  boolean powered;
+  static final String USB_STATE = "android.hardware.usb.action.USB_STATE";
+  boolean powered, plugged, usbConnected;
   final BroadcastReceiver power = new BroadcastReceiver() {
     public void onReceive(Context c, Intent i) {
       boolean wasPowered = powered;
-      powered = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+      if (USB_STATE.equals(i.getAction()))
+        usbConnected = i.getBooleanExtra("connected", false);
+      else if (Intent.ACTION_BATTERY_CHANGED.equals(i.getAction()))
+        plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+      powered = plugged || usbConnected;
       if (!powered)
         reveal();
       else if (!wasPowered)
